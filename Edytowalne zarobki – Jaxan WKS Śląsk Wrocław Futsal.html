@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Edytowalne zarobki – Jaxan WKS Śląsk Wrocław Futsal</title>
+<style>
+:root{--bg:#fff;--fg:#1d2420;--mut:#66706a;--line:#dfe4e1;--card:#f4f6f5;--acc:#1f6b45;--accfg:#fff;--bar:#2e8b5b;--bad:#c0392b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16191a;--fg:#e8ece9;--mut:#9aa59f;--line:#2e3532;--card:#1f2423;--acc:#4cc38a;--accfg:#10201a;--bar:#3fa974;--bad:#ff7b6b}}
+:root[data-theme="dark"]{--bg:#16191a;--fg:#e8ece9;--mut:#9aa59f;--line:#2e3532;--card:#1f2423;--acc:#4cc38a;--accfg:#10201a;--bar:#3fa974;--bad:#ff7b6b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:13px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:14px}
+.kpi div{background:var(--card);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:19px}
+.kpi span{color:var(--mut);font-size:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+button,input{font:inherit;color:var(--fg)}
+button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+button.on{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+input[type=search]{min-width:150px}
+input.num{width:96px;text-align:right;padding:4px 6px;font-variant-numeric:tabular-nums}
+input.bad{border-color:var(--bad)}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:660px}
+th,td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--card);cursor:pointer;user-select:none;font-size:13px}
+tr:last-child td{border-bottom:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.rng{display:block;height:6px;background:var(--line);border-radius:3px;position:relative;min-width:110px}
+.rng i{position:absolute;top:0;bottom:0;background:var(--bar);border-radius:3px}
+.tag{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mut)}
+.note{color:var(--mut);font-size:12px;margin-top:12px}
+</style>
+</head>
+<body>
+<h1>Jaxan WKS Śląsk Wrocław Futsal – edytowalne zarobki</h1>
+<p class="sub">Zmień widełki „Od” i „Do” przy dowolnej osobie – podsumowanie na górze przelicza się od razu. Kwoty: zł miesięcznie brutto, szacunek.</p>
+
+<div class="kpi">
+<div><b id="kTot">–</b><span id="kTotS">łączny koszt / mies. (środek widełek)</span></div>
+<div><b id="kAvg">–</b><span>średnia na osobę</span></div>
+<div><b id="kTop">–</b><span id="kTopS">najwyżej opłacany</span></div>
+<div><b id="kCnt">–</b><span>osób w widoku</span></div>
+</div>
+
+<div class="ctl" id="pos"></div>
+<div class="ctl">
+<input id="q" type="search" placeholder="Szukaj nazwiska…">
+<button id="rst">Przywróć szacunki</button>
+</div>
+
+<div class="wrap"><table>
+<thead><tr>
+<th data-k="n">Nr</th><th data-k="name">Zawodnik / osoba</th><th data-k="pos">Rola</th><th data-k="nat">Kraj</th>
+<th data-k="lo">Od (zł)</th><th data-k="hi">Do (zł)</th><th data-k="mid">Środek</th><th>Widełki</th>
+</tr></thead>
+<tbody id="tb"></tbody>
+</table></div>
+
+<p class="note">Widełki startowe pochodzą z ogólnych publicznych szacunków dla Futsal Ekstraklasy (zwykle 2 000–10 000 zł, gwiazdy do ok. 15 000 zł) i mojej oceny roli każdej osoby – to nie są ujawnione kontrakty. Twoje zmiany zapisują się tylko w tej przeglądarce (o ile pozwala na to osadzenie); trwała, wspólna wersja jest w bazie w Notionie.</p>
+
+<script>
+var BASE=[
+[1,"Jesús Quiles","Bramkarz","ES",5000,9000],
+[22,"Gustavo Stefano","Bramkarz","BR",3500,6500],
+[29,"Cyprian Bukowski","Bramkarz","PL",1500,3500],
+[4,"Leo Santana","Fixo","BR",7000,13000],
+[17,"Rafael Lopez","Fixo","ES",5000,9000],
+[37,"Dominik Ostrák","Fixo","SK",3500,6500],
+[6,"Filip Kapinos","Skrzydłowy","PL",3000,6000],
+[7,"Oskar Szczepański","Skrzydłowy","PL",2500,5000],
+[8,"Nicolas Tumkiewicz","Skrzydłowy","AR",4000,7500],
+[16,"Bruno Cintra","Skrzydłowy","BR",4500,8000],
+[19,"Łukasz Krawiec","Skrzydłowy","PL",1500,3500],
+[20,"Rafael Henrique da Silva","Skrzydłowy","HU",4000,7500],
+[30,"Lion Ribeiro","Skrzydłowy","BR",6000,11000],
+[73,"Pedro Gabriel Goes","Skrzydłowy","PL",2000,4500],
+[10,"Luiz Claudio Sampaio Filho","Pivot","BR",5000,9500],
+[11,"Lassi Lintula","Pivot","FI",4000,8000],
+[33,"Jakub Janczak","Pivot","PL",2000,4500],
+[75,"Gustavo da Costa Soares","Pivot","BR",4500,8500],
+["–","Chema Jimenez","Trener","ES",10000,18000],
+["–","Naelson Junior","Asystent trenera","BR",4000,7000],
+["–","Daniel Dudek","Fizjoterapeuta","PL",3000,5500],
+["–","Michał Kołodziejek","Kierownik drużyny","PL",2500,4500]
+];
+var KEY="slask-futsal-v2";
+var D=BASE.map(function(r,i){return{id:i,n:r[0],name:r[1],pos:r[2],nat:r[3],lo:r[4],hi:r[5]}});
+try{var s=JSON.parse(localStorage.getItem(KEY)||"null");
+ if(s&&s.length===D.length)s.forEach(function(v,i){if(isFinite(v[0])&&isFinite(v[1])){D[i].lo=+v[0];D[i].hi=+v[1]}})}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D.map(function(r){return[r.lo,r.hi]})))}catch(e){}}
+function mid(r){return(r.lo+r.hi)/2}
+function z(v){return Math.round(v).toLocaleString("pl-PL")+" zł"}
+var staff=["Trener","Asystent trenera","Fizjoterapeuta","Kierownik drużyny"];
+var groups=["Zawodnicy","Bramkarz","Fixo","Skrzydłowy","Pivot","Sztab","Wszyscy"];
+var st={g:"Wszyscy",q:"",k:"mid",d:-1};
+function inG(r){
+ var isS=staff.indexOf(r.pos)>-1;
+ if(st.g==="Wszyscy")return true;
+ if(st.g==="Zawodnicy")return !isS;
+ if(st.g==="Sztab")return isS;
+ return r.pos===st.g;
+}
+function vis(){return D.filter(function(r){return inG(r)&&r.name.toLowerCase().indexOf(st.q)>-1})}
+function kpi(){
+ var rows=vis(),tot=0,lo=0,hi=0,top=null;
+ rows.forEach(function(r){tot+=mid(r);lo+=r.lo;hi+=r.hi;if(!top||mid(r)>mid(top))top=r});
+ document.getElementById("kTot").textContent=z(tot);
+ document.getElementById("kTotS").textContent="łączny koszt / mies. · widełki "+Math.round(lo).toLocaleString("pl-PL")+"–"+Math.round(hi).toLocaleString("pl-PL");
+ document.getElementById("kAvg").textContent=rows.length?z(tot/rows.length):"–";
+ document.getElementById("kTop").textContent=top?top.name+" · "+z(mid(top)):"–";
+ document.getElementById("kCnt").textContent=rows.length;
+}
+function bar(r){
+ var max=20000,l=Math.min(r.lo,r.hi)/max*100,w=Math.abs(r.hi-r.lo)/max*100;
+ return "left:"+Math.min(l,100)+"%;width:"+Math.min(w,100-l)+"%";
+}
+function render(){
+ var rows=vis();
+ rows.sort(function(a,b){
+  var x=st.k==="mid"?mid(a):a[st.k],y=st.k==="mid"?mid(b):b[st.k];
+  if(typeof x==="string"||typeof y==="string")return String(x).localeCompare(String(y),"pl")*st.d;
+  return (x-y)*st.d;
+ });
+ document.getElementById("tb").innerHTML=rows.map(function(r){
+  return "<tr data-id="+r.id+"><td>"+r.n+"</td><td>"+r.name+"</td><td><span class=tag>"+r.pos+"</span></td><td>"+r.nat+"</td>"+
+  "<td><input class=num type=number min=0 step=100 data-f=lo value="+r.lo+"></td>"+
+  "<td><input class=num type=number min=0 step=100 data-f=hi value="+r.hi+"></td>"+
+  "<td class='n m'><b>"+z(mid(r))+"</b></td>"+
+  "<td><span class=rng><i style=\""+bar(r)+"\"></i></span></td></tr>";
+ }).join("");
+ kpi();
+}
+document.getElementById("tb").addEventListener("input",function(e){
+ var el=e.target;if(!el.getAttribute("data-f"))return;
+ var tr=el.closest("tr"),r=D[+tr.getAttribute("data-id")],v=parseFloat(el.value);
+ if(!isFinite(v)||v<0)v=0;
+ r[el.getAttribute("data-f")]=v;
+ var bad=r.lo>r.hi;
+ [].forEach.call(tr.querySelectorAll("input"),function(i){i.classList.toggle("bad",bad)});
+ tr.querySelector(".m b").textContent=z(mid(r));
+ tr.querySelector(".rng i").setAttribute("style",bar(r));
+ save();kpi();
+});
+var pos=document.getElementById("pos");
+groups.forEach(function(g){
+ var b=document.createElement("button");b.textContent=g;if(g===st.g)b.className="on";
+ b.onclick=function(){st.g=g;[].forEach.call(pos.children,function(c){c.className=c===b?"on":""});render()};
+ pos.appendChild(b);
+});
+document.getElementById("q").oninput=function(e){st.q=e.target.value.toLowerCase();render()};
+document.getElementById("rst").onclick=function(){
+ BASE.forEach(function(r,i){D[i].lo=r[4];D[i].hi=r[5]});save();render();
+};
+[].forEach.call(document.querySelectorAll("th[data-k]"),function(th){
+ th.onclick=function(){var k=th.getAttribute("data-k");st.d=(st.k===k)?-st.d:1;st.k=k;render()};
+});
+render();
+</script>
+</body>
+</html>
